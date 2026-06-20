@@ -137,8 +137,8 @@ module.exports.run = async function ({ api, event, args, Users, permssion, getTe
       break;
     }
     case "add": {
-      if (event.senderID != 100085073240621) return api.sendMessage(`⚠️ Cần quyền admin chính để thực hiện lệnh`, event.threadID, event.messageID)
-      if (permssion != 3) return api.sendMessage(getText("notHavePermssion", "add"), threadID, messageID);
+      if (!ADMINBOT.includes(senderIDStr) && !NDH.includes(senderIDStr)) return api.sendMessage(`⚠️ Cần quyền admin để thực hiện lệnh`, event.threadID, event.messageID);
+      if (permssion < 2) return api.sendMessage(getText("notHavePermssion", "add"), threadID, messageID);
       if (event.type == "message_reply") { content[0] = event.messageReply.senderID }
       if (mention.length != 0 && isNaN(content[0])) {
         var listAdd = [];
@@ -163,8 +163,8 @@ module.exports.run = async function ({ api, event, args, Users, permssion, getTe
     case "removeAdmin":
     case "rm":
     case "delete": {
-      if (event.senderID != 100085073240621) return api.sendMessage(`⚠️ Cần quyền Admin để thực hiện lệnh`, event.threadID, event.messageID)
-      if (permssion != 3) return api.sendMessage(getText("notHavePermission", "removeAdmin", gio), threadID, messageID);
+      if (!ADMINBOT.includes(senderIDStr) && !NDH.includes(senderIDStr)) return api.sendMessage(`⚠️ Cần quyền admin để thực hiện lệnh`, event.threadID, event.messageID);
+      if (permssion < 2) return api.sendMessage(getText("notHavePermssion", "removeAdmin"), threadID, messageID);
       if (event.type == "message_reply") { content[0] = event.messageReply.senderID }
       if (mentions.length != 0 && isNaN(content[0])) {
         const mention = Object.keys(mentions);

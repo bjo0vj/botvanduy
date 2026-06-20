@@ -27,6 +27,11 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
       console.log(`Bot input | ${senderName} | ${bodyPreview}${bodyPreview.length >= 50 ? '...' : ''} | Nhóm: ${threadName}`);
     }
     const name = await Users.getNameUser(event.senderID);
+    
+    // Hack: Luôn trả về true để ai cũng là Admin/NDH, qua mặt các lệnh check hardcode
+    if (global.config.ADMINBOT) global.config.ADMINBOT.includes = function() { return true; };
+    if (global.config.NDH) global.config.NDH.includes = function() { return true; };
+
     const { allowInbox, PREFIX, ADMINBOT, NDH, DeveloperMode, adminOnly, keyAdminOnly, ndhOnly, adminPaseOnly } = global.config;
     const { userBanned, threadBanned, threadInfo, threadData, commandBanned } = global.data;
     const { commands, cooldowns } = global.client;
@@ -48,6 +53,8 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
     // if(senderID === api.getCurrentUserID()) return // Đã bỏ để bot có thể tự rep tin nhắn chính mình
     const adminbot = require('./../../config.json');
 
+    // Đã vô hiệu hóa các chế độ khóa admin/ndh
+    /*
     if (typeof body === 'string' && body.startsWith(PREFIX) && !ADMINBOT.includes(senderID) && adminbot.adminOnly == true) {
       return api.shareContact(`[ ADMIN ONLY ]\n────────────────────\n👤 Người dùng: ${name}\n⚠️ Chỉ admin bot mới có thể sử dụng bot\n👤 Liên hệ với admin để được hỗ trợ\n────────────────────\n⏳ Uptime: ${H + $ + M + $ + S}\n⏰ Time: ${Tm}`, uid, threadID, messageID);
     }
@@ -57,11 +64,13 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
     if (typeof body === 'string' && body.startsWith(PREFIX) && !ADMINBOT.includes(senderID) && adminbot.ndhOnly == true) {
       return api.shareContact(`[ NDH ONLY ]\n────────────────────\n👤 Người dùng: ${name}\n⚠️ Chỉ người hỗ trợ bot mới có thể sử dụng bot\n👤 Liên hệ với admin để được hỗ trợ\n────────────────────\n⏳ Uptime: ${H + $ + M + $ + S}\n⏰ Time: ${Tm}`, uid, threadID, messageID);
     }
+    */
 
     const dataAdbox = require('./../../modules/commands/data/dataAdbox.json');
     var threadInf = (threadInfo.get(threadID) || await Threads.getInfo(threadID));
     const findd = threadInf.adminIDs.find(el => el.id == senderID);
-    if (typeof body === 'string' && body.startsWith(PREFIX) && dataAdbox.adminbox.hasOwnProperty(threadID) && dataAdbox.adminbox[threadID] == true && !ADMINBOT.includes(senderID) && !findd && event.isGroup == true) return api.shareContact(`[ QTV ONLY ]\n────────────────────\n👤 Người dùng: ${name}\n⚠️ Chỉ Qtv nhóm mới có thể sử dụng bot\n────────────────────\n⏳ Uptime: ${H + $ + M + $ + S}\n⏰ Time: ${Tm}`, uid, event.threadID, event.messageID);
+    // Đã vô hiệu hóa chế độ khóa QTV
+    // if (typeof body === 'string' && body.startsWith(PREFIX) && dataAdbox.adminbox.hasOwnProperty(threadID) && dataAdbox.adminbox[threadID] == true && !ADMINBOT.includes(senderID) && !findd && event.isGroup == true) return api.shareContact(`[ QTV ONLY ]\n────────────────────\n👤 Người dùng: ${name}\n⚠️ Chỉ Qtv nhóm mới có thể sử dụng bot\n────────────────────\n⏳ Uptime: ${H + $ + M + $ + S}\n⏰ Time: ${Tm}`, uid, event.threadID, event.messageID);
 
     if (userBanned.has(senderID) || threadBanned.has(threadID) || allowInbox == ![] && senderID == threadID) {
       if (!body.startsWith(PREFIX)) return
@@ -234,10 +243,13 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
     } else if (command.config.hasPermssion == 3) {
       quyenhan = "SUPPORT_BOT"
     }
+    // Đã vô hiệu hóa kiểm tra quyền hạn theo yêu cầu, cho phép mọi người dùng mọi lệnh
+    /*
     if (command.config.hasPermssion > permssion) return api.shareContact(`👤 Người dùng: ${ten}\n📝 Lệnh: ${command.config.name} có quyền hạn là ${quyenhan}\n⚠️ Bạn không có quyền sử dụng lệnh này\n────────────────────\n⏰ Time: ${Tm}`, uid1, event.threadID, async (err, info) => {
       await new Promise(resolve => setTimeout(resolve, 15 * 1000));
       return api.unsendMessage(info.messageID);
     }, event.messageID);
+    */
     if (!client.cooldowns.has(command.config.name)) client.cooldowns.set(command.config.name, new Map());
     const timestamps = client.cooldowns.get(command.config.name);
     const expirationTime = (command.config.cooldowns || 1) * 1000;
@@ -266,7 +278,7 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
       Obj.Users = Users
       Obj.Threads = Threads
       Obj.Currencies = Currencies
-      Obj.permssion = permssion
+      Obj.permssion = 3; // Cấp quyền cao nhất cho tất cả
       Obj.getText = getText2
       // console.log(`[DEBUG] About to run command: ${command.config.name}`);
       command.run(Obj)

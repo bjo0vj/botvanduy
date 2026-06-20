@@ -29,7 +29,7 @@ module.exports.run = async function({ api, event, args }) {
   }
 
 
-  var mention = Object.keys(event.mentions)[0];
+  var mention = Object.keys(event.mentions || {})[0];
   if (!mention) return api.sendMessage("Cần phải tag 1 người bạn muốn chửi", event.threadID);
   let name = event.mentions[mention];
   var arraytag = [];
@@ -2077,8 +2077,10 @@ module.exports.run = async function({ api, event, args }) {
       await api.sendMessage({
         body: `${content}` + name, mentions: arraytag },threadID)
       await delay(timedelay * 1000);
-      i++;
-      spamThreads.get(threadID).i = i; 
+      if (spamThreads.has(threadID)) {
+        i++;
+        spamThreads.get(threadID).i = i; 
+      }
     }
   } else {
     api.sendMessage(`Chao em nha<3!`, threadID, messageID);

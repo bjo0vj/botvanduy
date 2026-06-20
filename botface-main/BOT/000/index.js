@@ -14,25 +14,7 @@ const moment = require("moment-timezone");
 const gradient = require('gradient-string');
 
 // ============ KIỂM TRA KEY TRƯỚC KHI CHẠY ============
-const keyCheck = require("./keyCheck.js");
-
-// Async check key
-keyCheck.checkKey().then(function (keyResult) {
-  if (!keyResult.valid) {
-    console.log(chalk.red("═══════════════════════════════════════"));
-    console.log(chalk.red("⛔ KEY KHÔNG HỢP LỆ HOẶC ĐÃ HẾT HẠN!"));
-    console.log(chalk.red("═══════════════════════════════════════"));
-    console.log(chalk.yellow(keyResult.message));
-    console.log(chalk.red("═══════════════════════════════════════"));
-    process.exit(1);
-  }
-  console.log(chalk.green("═══════════════════════════════════════"));
-  console.log(chalk.green(keyResult.message));
-  console.log(chalk.green("═══════════════════════════════════════"));
-
-  // Bắt đầu auto-check mỗi 10 phút
-  keyCheck.startAutoCheck();
-});
+// Đã xóa/bypass tính năng kiểm tra key theo yêu cầu
 // ========================================================
 
 const con = require("./config.json");
